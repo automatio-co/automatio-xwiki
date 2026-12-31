@@ -1,0 +1,7 @@
+{{velocity}}
+#if (!$isGuest && !$doc.isNew() && $services.security.authorization.hasAccess('comment', $doc.documentReference))
+#set ($discard = $xwiki.jsx.use('Automatio.Ask'))
+#set ($discard = $xwiki.ssx.use('Automatio.Ask'))
+{{html clean="false"}}<li><a href="#" id="automatio-open" data-service="$escapetool.xml($xwiki.getURL('Automatio.Service', 'get'))">$services.icon.renderHTML('comments') Ask Automatio</a></li>{{/html}}
+#end
+{{/velocity}}

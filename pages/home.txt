@@ -1,0 +1,23 @@
+An AI agent answers questions and does research from a page of this wiki.
+
+* Open a page, open the menu **More Actions** (the three dots) and choose **Ask Automatio**.
+* Type a question. The agent reads the web. With the box ticked it also gets the title and the text of the page.
+* Read the answer. **Add as comment** puts it under the page, in your name, with a line that says where it comes from.
+
+Everybody who may comment on a page can ask. Nobody else sees a question and its answer until it is added as a comment.
+
+= Before the first use =
+
+(((
+1. Make an account at [[automatio.ai>>https://automatio.ai]]. It is a paid service. A new account has free credits and needs no card.
+1. Make an API key at [[automatio.ai/integrations>>https://automatio.ai/integrations?tab=api-keys]]. A key that may run agent tasks is enough.
+1. Paste it in **Administration**, **Automatio**.
+)))
+
+= What leaves the wiki =
+
+The question, and the title and the source text of the page (its first 8,000 characters) when the box is ticked, go to automatio.ai over HTTPS with the key of this wiki. Attachments, comments, names of users and other pages are not sent. Nothing is sent before somebody presses **Ask**. [[Privacy>>https://automatio.ai/privacy]], [[terms>>https://automatio.ai/terms-of-service]].
+
+The tasks run in the account the key belongs to, and the owner of that account can read them there.
+
+Code: [[github.com/automatio-co/automatio-xwiki>>https://github.com/automatio-co/automatio-xwiki]]. Help: support@automatio.ai

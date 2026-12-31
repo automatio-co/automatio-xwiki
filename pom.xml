@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>io.github.automatio-co</groupId>
+  <artifactId>automatio-xwiki</artifactId>
+  <version>1.0.0</version>
+  <packaging>xar</packaging>
+  <name>Ask Automatio</name>
+  <description>Ask an AI agent from a page of the wiki, and add its answer as a comment</description>
+  <url>https://github.com/automatio-co/automatio-xwiki</url>
+  <licenses><license><name>MIT</name><url>https://github.com/automatio-co/automatio-xwiki/blob/main/LICENSE</url></license></licenses>
+  <developers><developer><name>Automatio</name><email>support@automatio.ai</email><organization>Automatio</organization><organizationUrl>https://automatio.ai</organizationUrl></developer></developers>
+  <scm><url>https://github.com/automatio-co/automatio-xwiki</url><connection>scm:git:https://github.com/automatio-co/automatio-xwiki.git</connection></scm>
+  <issueManagement><system>GitHub</system><url>https://github.com/automatio-co/automatio-xwiki/issues</url></issueManagement>
+  <properties>
+    <xwiki.extension.name>Ask Automatio</xwiki.extension.name>
+    <xwiki.extension.category>application</xwiki.extension.category>
+  </properties>
+</project>
