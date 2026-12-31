@@ -167,6 +167,11 @@ Map work() {
 def status = 200
 def answer
 try { answer = work() } catch (Refused refused) { status = refused.status; answer = [error: refused.message] }
+catch (Throwable error) {
+  org.slf4j.LoggerFactory.getLogger('Automatio').error('The request failed', error)
+  status = 500
+  answer = [error: 'This did not work. The log of the wiki says why.']
+}
 response.setStatus(status)
 response.setContentType('application/json;charset=UTF-8')
 response.setHeader('Cache-Control', 'no-store')
