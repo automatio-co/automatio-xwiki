@@ -24,7 +24,7 @@ class Refused extends Exception {
 
 // ---- From the Markdown of the agent to XWiki syntax. Everything is escaped, so no text of the agent can become a macro, a link or a script.
 
-String plain(text) { services.rendering.escape(text, 'xwiki/2.1') }
+String plain(text) { services.rendering.escape(text, org.xwiki.rendering.syntax.Syntax.XWIKI_2_1) }
 
 String inline(String text) {
   def out = new StringBuilder()
@@ -74,7 +74,7 @@ String toWiki(String markdown) {
 // ---- The service
 
 def call(String method, String path, Map body) {
-  def config = xcontext.context.wiki.getDocument(services.model.resolveDocument('Automatio.Configuration'), xcontext.context)
+  def config = xcontext.context.getWiki().getDocument(services.model.resolveDocument('Automatio.Configuration'), xcontext.context)
   def key = config.getXObject(services.model.resolveDocument('Automatio.ConfigurationClass'))?.getStringValue('apiKey')?.trim()
   if (!key) throw new Refused(409, 'The API key is missing. An administrator adds it in Administration, Automatio.')
   def ask = HttpRequest.newBuilder(URI.create(SERVICE + path)).timeout(Duration.ofSeconds(30))
@@ -122,7 +122,7 @@ Map work() {
   // A question costs credits of the wiki's owner, so reading a page is not enough
   if (![Right.VIEW, Right.COMMENT].every { services.security.authorization.hasAccess(it, user, page) }) throw new Refused(403, 'You need the right to comment on this page.')
   def core = xcontext.context
-  def document = core.wiki.getDocument(page, core)
+  def document = core.getWiki().getDocument(page, core)
   if (document.isNew()) throw new Refused(404, 'Save the page first.')
 
   def session = request.getHttpServletRequest().getSession(true)
@@ -158,7 +158,7 @@ Map work() {
       comment.setLargeStringValue('comment', '**' + plain(entry.question.replaceAll(/\s+/, ' ')) + '**\n\n' + toWiki(entry.answer) + '\n\n//Answer of an AI agent (Automatio). It can be wrong.//')
       document.setAuthorReference(user)
       document.setContentDirty(false) // like every comment: the author of the text of the page stays the same
-      core.wiki.saveDocument(document, 'Answer of Automatio added as a comment', true, core)
+      core.getWiki().saveDocument(document, 'Answer of Automatio added as a comment', true, core)
       return [state: 'added']
   }
   throw new Refused(400, 'Unknown action.')

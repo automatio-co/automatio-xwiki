@@ -59,7 +59,7 @@ async function enter(name, password) {
   const context = await browser.newContext({viewport: {width: 1280, height: 860}});
   tab = await context.newPage();
   tab.on('pageerror', (error) => problems.push(error.message));
-  tab.on('response', async (reply) => { if (reply.url().includes('/Automatio/Service') && !(reply.headers()['content-type'] ?? '').includes('json')) console.log('NOT JSON', reply.status(), (await reply.text()).replace(/<style[^]*?<\/style>|<script[^]*?<\/script>|<[^>]+>|\s+/g, ' ').slice(0, 1500)); });
+  tab.on('response', async (reply) => { if (reply.url().includes('/Automatio/Service') && !(reply.headers()['content-type'] ?? '').includes('json')) console.log('NOT JSON', reply.status(), (await reply.text().catch(() => "")).replace(/<style[^]*?<\/style>|<script[^]*?<\/script>|<[^>]+>|\s+/g, ' ').slice(0, 1500)); });
   tab.setDefaultTimeout(30_000);
   if (name) {
     await tab.goto(`${BIN}/login/XWiki/XWikiLogin`);
