@@ -12,6 +12,7 @@ require(['jquery', 'bootstrap'], function ($) {
     var service = link.data('service');
     var state = 'none';
     var timer;
+    var turn = 0; // goes up with every question, so that a late reply to an older look changes nothing
     var root = $('<div class="modal fade automatio" tabindex="-1" role="dialog" aria-labelledby="automatio-title"><div class="modal-dialog modal-lg" role="document"><form class="modal-content">' +
       '<div class="modal-header"><button type="button" class="close" data-dismiss="modal" aria-label="Close">&times;</button><h2 class="modal-title h4" id="automatio-title">Ask Automatio</h2></div>' +
       '<div class="modal-body">' +
@@ -54,8 +55,9 @@ require(['jquery', 'bootstrap'], function ($) {
       if (then) then(reply.status);
     }
     function look() {
-      send('check').done(show).fail(function (reply) {
-        fail(reply, function (status) {
+      var mine = turn;
+      send('check').done(function (entry) { if (mine === turn) show(entry); }).fail(function (reply) {
+        if (mine === turn) fail(reply, function (status) {
           // One lost reply is no reason to give up
           if (status === 502 || !status) timer = setTimeout(look, LOOK_AGAIN_MS * 2);
           else part('ask').prop('disabled', false);
@@ -65,6 +67,8 @@ require(['jquery', 'bootstrap'], function ($) {
 
     root.find('form').on('submit', function (event) {
       event.preventDefault();
+      turn++;
+      clearTimeout(timer);
       part('ask').prop('disabled', true);
       part('add').hide();
       part('answer').empty();
