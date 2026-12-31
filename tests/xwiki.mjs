@@ -154,6 +154,7 @@ try {
     assert.deepEqual(await where.locator('a[href^="https://garden.example/when"]').allInnerTexts(), ['the calendar']);
     assert.equal(await where.locator('th').count(), 3);
     assert.equal(await where.locator('strong', {hasText: 'Garlic'}).count(), 1);
+    assert.equal(await where.locator('ol > li ul > li', {hasText: 'Garlic first'}).count(), 1);
     assert.equal(await tab.evaluate(() => window.bad), undefined);
   };
   await harmless(dialog().locator('.automatio-answer'));
@@ -164,7 +165,7 @@ try {
   assert.equal(await dialog().locator('textarea').inputValue(), 'What can we plant from September to November?');
   await dialog().getByRole('button', {name: 'Add as comment'}).click();
   await said('The answer is a comment under this page now.');
-  await tab.goto(`${BIN}/view/Garden/Plan#Comments`);
+  await tab.reload();
   const comment = tab.locator('.commentcontent').first();
   await comment.waitFor();
   await comment.scrollIntoViewIfNeeded();

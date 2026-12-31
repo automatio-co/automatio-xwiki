@@ -45,11 +45,13 @@ String inline(String text) {
 String toWiki(String markdown) {
   def out = []
   def code = null
+  def lists = []
   def lines = markdown.replace('\r', '').split('\n', -1) as List
   def cells = { line -> line.trim().replaceAll(/^\||\|$/, '').split(/(?<!\\)\|/, -1).collect { it.trim().replace('\\|', '|') } }
   lines.eachWithIndex { line, i ->
     def next = i + 1 < lines.size() ? lines[i + 1] : ''
     def m
+    if (code == null && line.trim() && !(line =~ /^\s*([-*+]|\d+[.)])\s/)) lists = []
     if (code != null) {
       if (line =~ /^\s*```/) {
         def text = code.join('\n')
@@ -59,8 +61,15 @@ String toWiki(String markdown) {
     } else if (line =~ /^\s*```/) { out << ''; code = [] }
     else if ((m = line =~ /^(#{1,6})\s+(.*?)\s*#*$/)) { def bars = '=' * m[0][1].size(); out << '' << bars + ' ' + inline(m[0][2]) + ' ' + bars << '' }
     else if (line =~ /^\s*([-*_])(\s*\1){2,}\s*$/) out << '' << '----' << ''
-    else if ((m = line =~ /^(\s*)[-*+]\s+(.*)$/)) out << '*' * (1 + m[0][1].size().intdiv(2)) + ' ' + inline(m[0][2])
-    else if ((m = line =~ /^(\s*)\d+[.)]\s+(.*)$/)) out << '1' * (1 + m[0][1].size().intdiv(2)) + '. ' + inline(m[0][2])
+    else if ((m = line =~ /^(\s*)([-*+]|\d+[.)])\s+(.*)$/)) {
+      // A list in a list carries the marks of all lists above it: 1. and then 1*.
+      def deep = m[0][1].replace('\t', '    ').size()
+      while (lists && lists[-1][0] >= deep) lists.removeLast()
+      lists << [deep, m[0][2] ==~ /\d.*/ ? '1' : '*']
+      def marks = lists.collect { it[1] }.join('')
+      out << marks + (marks.contains('1') ? '. ' : ' ') + inline(m[0][3])
+      return
+    }
     else if (line =~ /^\s*\|.*\|\s*$/) {
       if (!(line =~ /^[\s|:-]+$/)) out << cells(line).collect { (next =~ /^\s*\|[\s|:-]+\|\s*$/ ? '|=' : '|') + inline(it) }.join('')
     }
