@@ -1,7 +1,7 @@
 name: test
 on:
   push:
-    branches: [debug]
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -34,7 +34,7 @@ jobs:
           printf '\nextension.repositories=maven-xwiki:maven:https://nexus.xwiki.org/nexus/content/groups/public/\nextension.repositories=test:maven:http://localhost:9000/\n' >> $P
           (nohup bash start_xwiki.sh > "$GITHUB_WORKSPACE/xwiki.log" 2>&1 &)
           for i in $(seq 90); do curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/xwiki/bin/view/Main/ | grep -qE '200|401' && break; sleep 4; done; curl -s http://localhost:8080/xwiki/bin/view/Main/ | grep -i '<title>'
-      - run: timeout 900 npm test || echo "exit $?"
+      - run: timeout 900 npm test
       - run: tail -40 xwiki.log; mkdir -p out; cp xwiki.log out/
         if: always()
       - uses: actions/upload-artifact@v6
