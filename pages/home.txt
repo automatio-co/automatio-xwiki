@@ -11,7 +11,7 @@ Everybody who may comment on a page can ask. Nobody else sees a question and its
 (((
 1. Make an account at [[automatio.ai>>https://automatio.ai]]. It is a paid service. A new account has free credits and needs no card.
 1. Make an API key at [[automatio.ai/integrations>>https://automatio.ai/integrations?tab=api-keys]]. A key that may run agent tasks is enough.
-1. Paste it in **Administration**, **Automatio**.
+1. Paste it in **Administration**, **Other**, **Automatio**.
 )))
 
 = What leaves the wiki =

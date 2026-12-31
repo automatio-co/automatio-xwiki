@@ -38,6 +38,8 @@ PAGES = [
      + thing('Automatio.Configuration', 'XWiki.ConfigurableClass', displayInSection='automatio', displayInCategory='other', heading='Automatio', scope='WIKI', configureGlobally=1,
              configurationClass='Automatio.ConfigurationClass', propertiesToShow='apiKey', sectionOrder=100, iconAttachment='', linkPrefix='', codeToExecute='')
      + thing('Automatio.Configuration', 'Automatio.ConfigurationClass', apiKey='')),
+    ('Translations', 'Automatio: words', True, 'admin.automatio=Automatio\nadmin.automatio.description=The API key of the agent\nAutomatio.ConfigurationClass_apiKey=API key\nAutomatio.ConfigurationClass_apiKey.hint=Make one at automatio.ai/integrations. A key that may run agent tasks is enough. The tasks of this wiki run in the account of the key and use its credits.\n', '',
+     thing('Automatio.Translations', 'XWiki.TranslationDocumentClass', scope='WIKI')),
     ('Ask', 'Automatio: entry in the menu', True, '', '',
      thing('Automatio.Ask', 'XWiki.UIExtensionClass', extensionPointId='org.xwiki.plaftorm.moreoptions', name='automatio.ask', content=read('menu.vm'), parameters='order=90000', scope='wiki', async_enabled=0, async_cached=0, async_context='')
      + thing('Automatio.Ask', 'XWiki.JavaScriptExtension', name='Ask Automatio', code=read('ask.js'), use='onDemand', parse=0, cache='long')
@@ -47,7 +49,7 @@ PAGES = [
 
 def page(name, title, hidden, content, kind, objects):
     fields = dict(web='Automatio', name=name, language='', defaultLanguage='en', translation=0, creator='xwiki:XWiki.Admin', parent='' if name == 'WebHome' else 'Automatio.WebHome',
-                  author='xwiki:XWiki.Admin', contentAuthor='xwiki:XWiki.Admin', version='1.1', title=title, comment='', minorEdit='false', syntaxId='xwiki/2.1', hidden=str(hidden).lower(), content=content)
+                  author='xwiki:XWiki.Admin', contentAuthor='xwiki:XWiki.Admin', version='1.1', title=title, comment='', minorEdit='false', syntaxId='plain/1.0' if name == 'Translations' else 'xwiki/2.1', hidden=str(hidden).lower(), content=content)
     return f'<?xml version="1.1" encoding="UTF-8"?>\n<xwikidoc version="1.5" reference="Automatio.{name}" locale="">' + ''.join(tag(k, v) + '\n' for k, v in fields.items()) + kind + objects + '</xwikidoc>\n'
 
 

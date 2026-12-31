@@ -26,12 +26,12 @@ http.createServer(async (request, response) => {
   if (path === '/agent') {
     const {goal} = JSON.parse(text);
     if (goal.startsWith('broke')) return send(402, {error: 'No credits left.', remedy: {action: 'Add credits at automatio.ai.'}});
-    return send(200, {jobId: goal.startsWith('ask back') ? 'job-back' : 'job-good'});
+    return send(200, {jobId: goal.startsWith('ask back') ? 'job-back' : goal.startsWith('Which') ? 'job-nice' : 'job-good'});
   }
   const job = path.split('/').at(-1);
   looks[job] = (looks[job] ?? 0) + 1;
   if (job === 'job-back') return send(200, {status: 'awaiting_input'});
-  send(200, looks[job] < 2 ? {status: 'running'} : {status: 'completed', result: ANSWER});
+  send(200, looks[job] < 2 ? {status: 'running'} : {status: 'completed', result: job === 'job-nice' ? ANSWER.split('Words that')[0].trim() : ANSWER});
 }).listen(8766, '127.0.0.1');
 
 // People and pages, by the REST service of XWiki
@@ -91,6 +91,7 @@ try {
   }
   await page('Garden', 'Plan', 'Planting plan', 'We need one table: what to plant from **September** to November, and how deep.');
   await object('Garden', 'Plan', 'XWiki.XWikiRights', {allow: '0', levels: 'comment', users: 'XWiki.rita', groups: ''});
+  await page('Garden', 'Autumn', 'Autumn in the garden', 'The beds at the south wall are free from **September** on. We want flowers in March.');
   const author = (await rest(ADMIN, at('Garden', 'Plan'))).author;
 
   // The key of the wiki, in Administration
@@ -105,8 +106,8 @@ try {
 
   await enter('ann', 'ann-pass');
   const dialog = () => tab.locator('.modal.automatio');
-  const open = async () => {
-    await tab.goto(`${BIN}/view/Garden/Plan`);
+  const open = async (name = 'Plan') => {
+    await tab.goto(`${BIN}/view/Garden/${name}`);
     await tab.locator('#tmMoreActions button').first().click();
     await picture('menu');
     await tab.locator('#automatio-open').click();
@@ -128,6 +129,8 @@ try {
   for (const [key, text] of [['wrong-key', 'This API key is not valid.'], ['test-key', undefined]]) {
     tab = administrator;
     await setKey(key);
+    const words = await tab.locator('#mainContentArea, body').first().innerText();
+    assert.ok(words.includes('Global Administration: Automatio') && words.includes('A key that may run agent tasks is enough.'), words.slice(0, 600));
     tab = person;
     if (text) { await ask('Hello'); await said(text); }
   }
@@ -174,8 +177,23 @@ try {
   assert.ok((await tab.locator('.xwikicomment').first().innerText()).includes('Ann Miller'));
   const after = await rest(ADMIN, at('Garden', 'Plan'));
   assert.equal(after.author, 'XWiki.ann');
-  const source = await rest(ADMIN, `${at('Garden', 'Plan')}?prettyNames=true`);
-  console.log('author before', author, 'after', after.author, 'content author', source.contentAuthor ?? '-', source.version);
+  assert.notEqual(author, after.author);
+  const person2 = tab;
+  tab = administrator;
+  // The text of the page still belongs to the administrator: a comment gives its author no say over the scripts of a page
+  assert.equal((await (await tab.request.get(`${BIN}/view/Garden/Plan?xpage=xml`)).text()).match(/<contentAuthor>(.*?)</)[1].replace('xwiki:', ''), 'XWiki.Admin');
+  tab = person2;
+
+  // The pictures for the catalogue
+  await open('Autumn');
+  await ask('Which bulbs can we still plant, and when?');
+  await dialog().locator('.automatio-answer table').waitFor();
+  await picture('store-answer');
+  await dialog().getByRole('button', {name: 'Add as comment'}).click();
+  await said('The answer is a comment under this page now.');
+  await tab.reload();
+  await comment.waitFor();
+  await picture('store-comment');
 
   // Who may not
   const call = async (action, more = {}) => {

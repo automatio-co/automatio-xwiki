@@ -85,7 +85,7 @@ String toWiki(String markdown) {
 def call(String method, String path, Map body) {
   def config = xcontext.context.getWiki().getDocument(services.model.resolveDocument('Automatio.Configuration'), xcontext.context)
   def key = config.getXObject(services.model.resolveDocument('Automatio.ConfigurationClass'))?.getStringValue('apiKey')?.trim()
-  if (!key) throw new Refused(409, 'The API key is missing. An administrator adds it in Administration, Automatio.')
+  if (!key) throw new Refused(409, 'The API key is missing. An administrator adds it in Administration, Other, Automatio.')
   def ask = HttpRequest.newBuilder(URI.create(SERVICE + path)).timeout(Duration.ofSeconds(30))
     .header('Authorization', 'Bearer ' + key).header('Content-Type', 'application/json').header('User-Agent', 'automatio-xwiki')
     .method(method, body ? HttpRequest.BodyPublishers.ofString(JsonOutput.toJson(body)) : HttpRequest.BodyPublishers.noBody()).build()
