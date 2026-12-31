@@ -106,7 +106,7 @@ try {
   const dialog = () => tab.locator('.modal.automatio');
   const open = async () => {
     await tab.goto(`${BIN}/view/Garden/Plan`);
-    await tab.locator('#tmMoreActions').click();
+    await tab.locator('#tmMoreActions button').first().click();
     await picture('menu');
     await tab.locator('#automatio-open').click();
     await dialog().waitFor();

@@ -39,7 +39,7 @@ PAGES = [
              configurationClass='Automatio.ConfigurationClass', propertiesToShow='apiKey', sectionOrder=100, iconAttachment='', linkPrefix='', codeToExecute='')
      + thing('Automatio.Configuration', 'Automatio.ConfigurationClass', apiKey='')),
     ('Ask', 'Automatio: entry in the menu', True, '', '',
-     thing('Automatio.Ask', 'XWiki.UIExtensionClass', extensionPointId='org.xwiki.plaftorm.menu.content', name='automatio.ask', content=read('menu.vm'), parameters='order=90000', scope='wiki', async_enabled=0, async_cached=0, async_context='')
+     thing('Automatio.Ask', 'XWiki.UIExtensionClass', extensionPointId='org.xwiki.plaftorm.moreoptions', name='automatio.ask', content=read('menu.vm'), parameters='order=90000', scope='wiki', async_enabled=0, async_cached=0, async_context='')
      + thing('Automatio.Ask', 'XWiki.JavaScriptExtension', name='Ask Automatio', code=read('ask.js'), use='onDemand', parse=0, cache='long')
      + thing('Automatio.Ask', 'XWiki.StyleSheetExtension', name='Ask Automatio', code=read('ask.css'), use='onDemand', parse=0, cache='long', contentType='CSS')),
 ]
